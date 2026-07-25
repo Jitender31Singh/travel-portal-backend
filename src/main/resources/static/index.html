@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add New Destination</title>
+    <style>
+        :root {
+            --primary-color: #4F46E5;
+            --primary-hover: #4338CA;
+            --bg-color: #F3F4F6;
+            --text-color: #1F2937;
+            --border-color: #D1D5DB;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .card {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            width: 100%;
+            max-width: 600px;
+        }
+
+        h2 {
+            margin-top: 0;
+            color: var(--primary-color);
+            margin-bottom: 1.5rem;
+            font-size: 1.5rem;
+            border-bottom: 2px solid var(--bg-color);
+            padding-bottom: 0.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        input[type="text"],
+        textarea,
+        input[type="file"] {
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        input[type="text"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .checkbox-group {
+            flex-direction: row;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .checkbox-group input {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .checkbox-group label {
+            margin-bottom: 0;
+            cursor: pointer;
+        }
+
+        button {
+            width: 100%;
+            background-color: var(--primary-color);
+            color: white;
+            padding: 0.875rem;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            margin-top: 1rem;
+        }
+
+        button:hover {
+            background-color: var(--primary-hover);
+        }
+
+        button:disabled {
+            background-color: #9CA3AF;
+            cursor: not-allowed;
+        }
+
+        #statusMessage {
+            margin-top: 1rem;
+            padding: 0.75rem;
+            border-radius: 6px;
+            text-align: center;
+            font-weight: 500;
+            display: none;
+        }
+
+        .status-info { background-color: #E0F2FE; color: #0284C7; display: block !important; }
+        .status-success { background-color: #DCFCE7; color: #15803D; display: block !important; }
+        .status-error { background-color: #FEE2E2; color: #B91C1C; display: block !important; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>Add New Destination</h2>
+    <form id="destinationForm">
+
+        <div class="form-group">
+            <label for="name">Destination Name</label>
+            <input type="text" id="name" required placeholder="e.g., Paris, France">
+        </div>
+
+        <div class="form-group">
+            <label for="slug">Slug (URL identifier)</label>
+            <input type="text" id="slug" required placeholder="e.g., paris-france">
+        </div>
+
+        <div class="form-group">
+            <label for="shortDescription">Short Description</label>
+            <input type="text" id="shortDescription" required placeholder="A brief overview...">
+        </div>
+
+        <div class="form-group">
+            <label for="description">Full Description</label>
+            <textarea id="description" required placeholder="Detailed information about the destination..."></textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="heroImage">Hero Image</label>
+            <input type="file" id="heroImage" accept="image/*" required>
+        </div>
+
+        <div class="form-group checkbox-group">
+            <input type="checkbox" id="active" checked>
+            <label for="active">Is Active?</label>
+        </div>
+
+        <button type="submit" id="submitBtn">Save Destination</button>
+        <div id="statusMessage"></div>
+    </form>
+</div>
+
+<script>
+    // 1. Auto-generate slug from the name input
+    const nameInput = document.getElementById('name');
+    const slugInput = document.getElementById('slug');
+
+    nameInput.addEventListener('input', function() {
+        const slug = this.value
+            .toLowerCase()
+            .trim()
+            .replace(/[^a-z0-9\s-]/g, '') // Remove invalid chars
+            .replace(/[\s_-]+/g, '-') // Swap whitespace and underscores for dashes
+            .replace(/^-+|-+$/g, ''); // Trim leading/trailing dashes
+        slugInput.value = slug;
+    });
+
+    // 2. Handle Form Submission
+    document.getElementById('destinationForm').addEventListener('submit', async function(e) {
+        e.preventDefault(); // Prevent standard page reload
+
+        const submitBtn = document.getElementById('submitBtn');
+        const statusDiv = document.getElementById('statusMessage');
+
+        // Lock UI
+        submitBtn.disabled = true;
+        submitBtn.innerText = "Processing...";
+        setStatus("Uploading image...", "status-info");
+
+        try {
+            // --- STEP 1: Upload the Image ---
+            const fileInput = document.getElementById('heroImage');
+            const imageFile = fileInput.files[0];
+
+            const formData = new FormData();
+            formData.append('image', imageFile);
+
+            const imageResponse = await fetch('/api/admin/images/upload', {
+                method: 'POST',
+                body: formData
+            });
+
+            if (!imageResponse.ok) {
+                throw new Error("Failed to upload image. Server returned " + imageResponse.status);
+            }
+
+            const imageData = await imageResponse.json();
+            const uploadedImageUrl = imageData.imageUrl; // Grabbing the URL from your Map return
+
+            // --- STEP 2: Save the Destination ---
+            setStatus("Image uploaded! Saving destination data...", "status-info");
+
+            const destinationPayload = {
+                name: document.getElementById('name').value,
+                slug: document.getElementById('slug').value,
+                shortDescription: document.getElementById('shortDescription').value,
+                description: document.getElementById('description').value,
+                heroImage: uploadedImageUrl,
+                active: document.getElementById('active').checked
+            };
+
+            const destResponse = await fetch('/api/admin/destinations', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(destinationPayload)
+            });
+
+            if (!destResponse.ok) {
+                throw new Error("Failed to save destination. Server returned " + destResponse.status);
+            }
+
+            // Success
+            setStatus("Destination successfully created!", "status-success");
+            this.reset(); // Clear form fields
+
+        } catch (error) {
+            console.error("Error:", error);
+            setStatus(error.message, "status-error");
+        } finally {
+            // Unlock UI
+            submitBtn.disabled = false;
+            submitBtn.innerText = "Save Destination";
+        }
+    });
+
+    // Helper function for status messages
+    function setStatus(message, className) {
+        const statusDiv = document.getElementById('statusMessage');
+        statusDiv.className = className;
+        statusDiv.innerText = message;
+    }
+</script>
+</body>
+</html>

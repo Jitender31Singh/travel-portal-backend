@@ -1,0 +1,56 @@
+spring:
+  application:
+    name: travel-portal
+
+  data:
+    mongodb:
+      uri: ${MONGODB_URI_DEV}
+
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 10MB
+      max-request-size: 20MB
+
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: ${MAIL_USERNAME}
+    password: ${MAIL_PASSWORD}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+server:
+  port: 8080
+
+logging:
+  level:
+    org.springframework.data.mongodb: INFO
+    root: INFO
+
+file:
+  upload:
+    directory: uploads/images
+
+hostinger:
+  sftp:
+    host: ${SFTP_HOST}
+    port: 22
+    username: ${SFTP_USERNAME}
+    password: ${SFTP_PASSWORD}
+    image-path: ${SFTP_IMAGE_PATH}
+
+tour:
+  enquiry:
+    receiver-email: ${ENQUIRY_RECEIVER_EMAIL}
+    whatsapp-number: ${WHATSAPP_NUMBER}
+
+frontend:
+  url: ${FRONTEND_URL}
+jwt:
+  secret: ${JWT_SECRET}
+  expiration: ${JWT_EXPIRATION}
