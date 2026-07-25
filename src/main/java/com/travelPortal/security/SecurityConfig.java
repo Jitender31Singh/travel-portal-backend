@@ -103,7 +103,8 @@ public class SecurityConfig {
                 frontendUrl != null ? frontendUrl : "*",
                 "https://*.vercel.app",
                 "https://*.onrender.com",
-                "https://*.netlify.app"
+                "https://*.netlify.app",
+                "https://travel-portal-frontend-dun.vercel.app"
         ));
         config.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH", "HEAD"));
         config.setAllowedHeaders(Arrays.asList("*"));
