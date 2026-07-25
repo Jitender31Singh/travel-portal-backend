@@ -46,6 +46,10 @@ public class SecurityConfig {
 
                                 .requestMatchers(
 
+                                        "/",
+                                        "/error",
+                                        "/favicon.ico",
+                                        "/api/health",
                                         "/test",
 
                                         "/api/public/**",
@@ -94,12 +98,17 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
-        config.setAllowedOriginPatterns(List.of("http://localhost:3000"));
-        config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
-        config.setAllowedHeaders(List.of("Authorization", "Content-Type", "X-Client-Info", "Apikey"));
-//        config.setAllowedHeaders(List.of("*"));
-
+        config.setAllowedOriginPatterns(Arrays.asList(
+                "http://localhost:3000",
+                frontendUrl != null ? frontendUrl : "*",
+                "https://*.vercel.app",
+                "https://*.onrender.com",
+                "https://*.netlify.app"
+        ));
+        config.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH", "HEAD"));
+        config.setAllowedHeaders(Arrays.asList("*"));
         config.setAllowCredentials(true);
+        config.setMaxAge(3600L);
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", config);
