@@ -16,4 +16,6 @@ public interface PackageImageService {
 
             Integer type
     );
+
+    void delete(String id);
 }

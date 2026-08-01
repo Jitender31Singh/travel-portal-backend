@@ -3,6 +3,7 @@ package com.travelPortal.services.serviceImpl;
 import com.travelPortal.entities.PackageImage;
 import com.travelPortal.enums.ReferenceType;
 import com.travelPortal.exceptions.BadRequestException;
+import com.travelPortal.exceptions.ResourceNotFoundException;
 import com.travelPortal.repos.PackageImageRepo;
 import com.travelPortal.services.service.PackageImageService;
 import lombok.RequiredArgsConstructor;
@@ -68,5 +69,13 @@ public class PackageImageServiceImpl
                                 type
                         )
                 );
+    }
+
+    @Override
+    public void delete(String id) {
+        if (!repository.existsById(id)) {
+            throw new ResourceNotFoundException("Image not found");
+        }
+        repository.deleteById(id);
     }
 }
