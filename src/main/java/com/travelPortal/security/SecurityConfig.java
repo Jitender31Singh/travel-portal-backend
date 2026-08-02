@@ -105,7 +105,8 @@ public class SecurityConfig {
                 "https://*.onrender.com",
                 "https://*.netlify.app",
                 "https://travel-portal-frontend.vercel.app",
-                "https://goonnextrip.com"
+                "https://goonnextrip.com",
+                "https://www.goonnextrip.com"
         ));
         config.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH", "HEAD"));
         config.setAllowedHeaders(Arrays.asList("*"));
